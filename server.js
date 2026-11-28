@@ -268,11 +268,14 @@ const server = http.createServer((request, response) => {
         "/assets/img/newsletter.jpg": { file: "assets/img/newsletter.jpg", contentType: "image/jpeg" },
         "/assets/img/logo_withoutbg.png": { file: "/assets/img/logo_withoutbg.png", contentType: "image/png" },
         "/assets/img/contact_bg.jpg": { file: "/assets/img/contact_bg.jpg", contentType: "image/png" },
+        "/assets/img/map.svg": { file: "/assets/img/map.svg", contentType: "image/svg+xml" },
+        "/assets/img/telephone.svg": { file: "/assets/img/telephone.svg", contentType: "image/svg+xml" },
+        "/assets/img/info.svg": { file: "/assets/img/info.svg", contentType: "image/svg+xml" },
     };
 
 
 
-
+    
     const staticFile = staticFiles[request.url];
 
     console.log(staticFiles)
