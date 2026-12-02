@@ -269,7 +269,28 @@ const server = http.createServer((request, response) => {
 
         // Eszközök
 
-        "/assets/img/products/": { file: "/assets/img/products/", contentType: "image/png" },
+        "/assets/img/products/Apple Mac Mini M1 (2020).jfif": { file: "/assets/img/products/Apple Mac Mini M1 (2020).jfif", contentType: "image/png" },
+        "/assets/img/products/Apple MacBook Air M1 (2020).jpg": { file: "/assets/img/products/Apple MacBook Air M1 (2020).jpg", contentType: "image/png" },
+        "/assets/img/products/Apple MacBook Pro 14 (2021).jpg": { file: "/assets/img/products/Apple MacBook Pro 14 (2021).jpg", contentType: "image/png" },
+        "/assets/img/products/ASUS ZenBook 14 UM425.jpg": { file: "/assets/img/products/ASUS ZenBook 14 UM425.jpg", contentType: "image/png" },
+        "/assets/img/products/Dell Latitude 7490.jfif": { file: "/assets/img/products/Dell Latitude 7490.jfif", contentType: "image/png" },
+        "/assets/img/products/Dell OptiPlex 5090 SFF.jfif": { file: "/assets/img/products/Dell OptiPlex 5090 SFF.jfif", contentType: "image/png" },
+        "/assets/img/products/Dell OptiPlex 7070 Micro.webp": { file: "/assets/img/products/Dell OptiPlex 7070 Micro.webp", contentType: "image/png" },
+        "/assets/img/products/Dell Precision 3630 Tower.jpg": { file: "/assets/img/products/Dell Precision 3630 Tower.jpg", contentType: "image/png" },
+        "/assets/img/products/Dell XPS 13 9310.jpg": { file: "/assets/img/products/Dell XPS 13 9310.jpg", contentType: "image/png" },
+        "/assets/img/products/HP EliteBook 840 G6.webp": { file: "/assets/img/products/HP EliteBook 840 G6.webp", contentType: "image/png" },
+        "/assets/img/products/HP EliteDesk 800 G5 Mini.jfif": { file: "/assets/img/products/HP EliteDesk 800 G5 Mini.jfif", contentType: "image/png" },
+        "/assets/img/products/HP ProBook 450 G8.jpg": { file: "/assets/img/products/HP ProBook 450 G8.jpg", contentType: "image/png" },
+        "/assets/img/products/HP ProDesk 600 G6 SFF.jfif": { file: "/assets/img/products/HP ProDesk 600 G6 SFF.jfif", contentType: "image/png" },
+        "/assets/img/products/HP Z2 G4 Workstation.webp": { file: "/assets/img/products/HP Z2 G4 Workstation.webp", contentType: "image/png" },
+        "/assets/img/products/Lenovo ThinkCentre M90q Gen 2.jpg": { file: "/assets/img/products/Lenovo ThinkCentre M90q Gen 2.jpg", contentType: "image/png" },
+        "/assets/img/products/Lenovo ThinkCentre M720q Tiny.jfif": { file: "/assets/img/products/Lenovo ThinkCentre M720q Tiny.jfif", contentType: "image/png" },
+        "/assets/img/products/Lenovo ThinkPad T14 Gen 2.jpg": { file: "/assets/img/products/Lenovo ThinkPad T14 Gen 2.jpg", contentType: "image/png" },
+        "/assets/img/products/Lenovo ThinkPad X1 Carbon Gen 8.jpg": { file: "/assets/img/products/Lenovo ThinkPad X1 Carbon Gen 8.jpg", contentType: "image/png" },
+        "/assets/img/products/lenovo_loq_15ahp10.png": { file: "/assets/img/products/lenovo_loq_15ahp10.png", contentType: "image/png" },
+        "/assets/img/products/lenovothinkpadt480.jfif": { file: "/assets/img/products/lenovothinkpadt480.jfif", contentType: "image/png" },
+        
+        
 
     };
 
