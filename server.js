@@ -204,14 +204,16 @@ const products = [
         "price": 299.00
     },
     {
+
         "id": 20,
-        "type": "PC",
-        "name": "Apple Mac Studio M1 Max (2022)",
-        "processor": "Apple M1 Max",
-        "ram": "32GB",
-        "storage": "512GB SSD",
+        "type": "Laptop",
+        "name": "Lenovo LOQ 15AHP10 (2025)",
+        "processor": "AMD Ryzen 7 250",
+        "ram": "16GB",
+        "storage": "1TB SSD",
+        "display": "15.6\" Full HD",
         "condition": "Excellent",
-        "price": 1199.00
+        "price": 799.00
     }
 ]
 
@@ -275,7 +277,7 @@ const server = http.createServer((request, response) => {
 
 
 
-    
+
     const staticFile = staticFiles[request.url];
 
     console.log(staticFiles)
@@ -413,7 +415,7 @@ const server = http.createServer((request, response) => {
     }
 
 
-    
+
     response.writeHead(404, "Content-Type: charset=utf-8");
     response.end("Nincs ilyen útvonal.");
 });
