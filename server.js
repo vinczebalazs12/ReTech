@@ -262,17 +262,15 @@ const server = http.createServer((request, response) => {
         "/assets/img/hero-desk.jpg": { file: "/assets/img/hero-desk.jpg", contentType: "image/png" },
         "/assets/img/product1.png": { file: "assets/img/product1.png", contentType: "image/png" },
         "/assets/img/product2.png": { file: "assets/img/product2.png", contentType: "image/png" },
-        "/assets/img/products/laptop-business.jpg": { file: "assets/img/products/laptop-business.jpg", contentType: "image/jpeg" },
-        "/assets/img/products/laptop-macbook.jpg": { file: "assets/img/products/laptop-macbook.jpg", contentType: "image/jpeg" },
-        "/assets/img/products/desktop-tower.jpg": { file: "assets/img/products/desktop-tower.jpg", contentType: "image/jpeg" },
-        "/assets/img/products/desktop-mini.jpg": { file: "assets/img/products/desktop-mini.jpg", contentType: "image/jpeg" },
-        "/assets/img/products/desktop-mini-silver.jpg": { file: "assets/img/products/desktop-mini-silver.jpg", contentType: "image/jpeg" },
         "/assets/img/newsletter.jpg": { file: "assets/img/newsletter.jpg", contentType: "image/jpeg" },
         "/assets/img/logo_withoutbg.png": { file: "/assets/img/logo_withoutbg.png", contentType: "image/png" },
         "/assets/img/contact_bg.jpg": { file: "/assets/img/contact_bg.jpg", contentType: "image/png" },
-        "/assets/img/map.svg": { file: "/assets/img/map.svg", contentType: "image/svg+xml" },
-        "/assets/img/telephone.svg": { file: "/assets/img/telephone.svg", contentType: "image/svg+xml" },
-        "/assets/img/info.svg": { file: "/assets/img/info.svg", contentType: "image/svg+xml" },
+
+
+        // Eszközök
+
+        "/assets/img/products/": { file: "/assets/img/products/", contentType: "image/png" },
+
     };
 
 
