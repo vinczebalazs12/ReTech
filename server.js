@@ -12,7 +12,8 @@ const products = [
         "storage": "512GB SSD",
         "display": "14\" Full HD",
         "condition": "Grade A",
-        "price": 249.99
+        "price": 249.99,
+        "image": "/assets/img/products/lenovothinkpadt480.jfif"
     },
     {
         "id": 2,
@@ -22,7 +23,8 @@ const products = [
         "ram": "16GB",
         "storage": "256GB SSD",
         "condition": "Grade A",
-        "price": 219.00
+        "price": 219.00,
+        "image": "/assets/img/products/Dell OptiPlex 7070 Micro.webp"
     },
     {
         "id": 3,
@@ -33,7 +35,8 @@ const products = [
         "storage": "512GB SSD",
         "display": "14\" Full HD",
         "condition": "Grade A",
-        "price": 269.00
+        "price": 269.00,
+        "image": "/assets/img/products/Dell Latitude 7490.jfif"
     },
     {
         "id": 4,
@@ -43,7 +46,8 @@ const products = [
         "ram": "16GB",
         "storage": "512GB SSD",
         "condition": "Grade A",
-        "price": 289.00
+        "price": 289.00,
+        "image": "/assets/img/products/HP EliteDesk 800 G5 Mini.jfif"
     },
     {
         "id": 5,
@@ -54,7 +58,8 @@ const products = [
         "storage": "256GB SSD",
         "display": "13.3\" Retina",
         "condition": "Excellent",
-        "price": 479.00
+        "price": 479.00,
+        "image": "/assets/img/products/Apple MacBook Air M1 (2020).jpg"
     },
     {
         "id": 6,
@@ -64,7 +69,8 @@ const products = [
         "ram": "8GB",
         "storage": "256GB SSD",
         "condition": "Grade A",
-        "price": 179.99
+        "price": 179.99,
+        "image": "/assets/img/products/Lenovo ThinkCentre M720q Tiny.jfif"
     },
     {
         "id": 7,
@@ -75,7 +81,8 @@ const products = [
         "storage": "256GB SSD",
         "display": "14\" Full HD",
         "condition": "Grade A",
-        "price": 259.50
+        "price": 259.50,
+        "image": "/assets/img/products/HP EliteBook 840 G6.webp"
     },
     {
         "id": 8,
@@ -85,7 +92,8 @@ const products = [
         "ram": "8GB",
         "storage": "256GB SSD",
         "condition": "Excellent",
-        "price": 389.00
+        "price": 389.00,
+        "image": "/assets/img/products/Apple Mac Mini M1 (2020).jfif"
     },
     {
         "id": 9,
@@ -96,7 +104,8 @@ const products = [
         "storage": "512GB SSD",
         "display": "14\" Full HD",
         "condition": "Grade A",
-        "price": 369.99
+        "price": 369.99,
+        "image": "/assets/img/products/Lenovo ThinkPad X1 Carbon Gen 8.jpg"
     },
     {
         "id": 10,
@@ -106,7 +115,8 @@ const products = [
         "ram": "32GB",
         "storage": "1TB SSD",
         "condition": "Grade A",
-        "price": 399.00
+        "price": 399.00,
+        "image": "/assets/img/products/Dell Precision 3630 Tower.jpg"
     },
     {
         "id": 11,
@@ -117,7 +127,8 @@ const products = [
         "storage": "512GB SSD",
         "display": "13.4\" Full HD+",
         "condition": "Grade A",
-        "price": 449.00
+        "price": 449.00,
+        "image": "/assets/img/products/Dell XPS 13 9310.jpg"
     },
     {
         "id": 12,
@@ -127,7 +138,8 @@ const products = [
         "ram": "32GB",
         "storage": "512GB SSD",
         "condition": "Grade A",
-        "price": 359.00
+        "price": 359.00,
+        "image": "/assets/img/products/HP Z2 G4 Workstation.webp"
     },
     {
         "id": 13,
@@ -138,7 +150,8 @@ const products = [
         "storage": "512GB SSD",
         "display": "14\" Full HD",
         "condition": "Grade A",
-        "price": 349.00
+        "price": 349.00,
+        "image": "/assets/img/products/Lenovo ThinkPad T14 Gen 2.jpg"
     },
     {
         "id": 14,
@@ -148,7 +161,8 @@ const products = [
         "ram": "16GB",
         "storage": "512GB SSD",
         "condition": "Grade A",
-        "price": 329.00
+        "price": 329.00,
+        "image": "/assets/img/products/Lenovo ThinkCentre M90q Gen 2.jpg"
     },
     {
         "id": 15,
@@ -159,7 +173,8 @@ const products = [
         "storage": "512GB SSD",
         "display": "14\" Full HD",
         "condition": "Grade B",
-        "price": 310.00
+        "price": 310.00,
+        "image": "/assets/img/products/ASUS ZenBook 14 UM425.jpg"
     },
     {
         "id": 16,
@@ -169,7 +184,8 @@ const products = [
         "ram": "16GB",
         "storage": "512GB SSD",
         "condition": "Grade A",
-        "price": 379.00
+        "price": 379.00,
+        "image": "/assets/img/products/Dell OptiPlex 5090 SFF.jfif"
     },
     {
         "id": 17,
@@ -180,7 +196,8 @@ const products = [
         "storage": "512GB SSD",
         "display": "14.2\" Liquid Retina XDR",
         "condition": "Excellent",
-        "price": 849.00
+        "price": 849.00,
+        "image": "/assets/img/products/Apple MacBook Pro 14 (2021).jpg"
     },
     {
         "id": 18,
@@ -190,7 +207,8 @@ const products = [
         "ram": "16GB",
         "storage": "256GB SSD",
         "condition": "Grade A",
-        "price": 249.00
+        "price": 249.00,
+        "image": "/assets/img/products/HP ProDesk 600 G6 SFF.jfif"
     },
     {
         "id": 19,
@@ -201,7 +219,8 @@ const products = [
         "storage": "256GB SSD",
         "display": "15.6\" Full HD",
         "condition": "Grade A",
-        "price": 299.00
+        "price": 299.00,
+        "image": "/assets/img/products/HP ProBook 450 G8.jpg"
     },
     {
 
@@ -213,39 +232,76 @@ const products = [
         "storage": "1TB SSD",
         "display": "15.6\" Full HD",
         "condition": "Excellent",
-        "price": 799.00
+        "price": 799.00,
+        "image": "/assets/img/products/lenovo_loq_15ahp10.png"
     }
 ]
 
 
-function imageFor(product) {
-    const name = product.name.toLowerCase();
 
-    if (name.includes("macbook")) return "/assets/img/products/laptop-macbook.jpg";
-    if (name.includes("mac mini") || name.includes("mac studio")) return "/assets/img/products/desktop-mini-silver.jpg";
-
-    if (product.type === "PC") {
-        if (name.includes("micro") || name.includes("tiny") || name.includes("mini")) {
-            return "/assets/img/products/desktop-mini.jpg";
-        }
-
-        return "/assets/img/products/desktop-tower.jpg";
-    }
-
-    return "/assets/img/products/laptop-business.jpg";
-}
-
-function withImage(product) {
-    return { ...product, image: imageFor(product) };
-}
-
+// Hírlevél feliratkozók e-mail címei.
 const subscribers = [];
 
+// A termék minden szövege egy stringben. Ebben keresünk.
+function productText(product) {
+    const parts = [
+        product.name,
+        product.type,
+        product.processor,
+        product.ram,
+        product.storage,
+        product.display,
+        product.condition
+    ];
+    const text = [];
+
+    for (let i = 0; i < parts.length; i++) {
+        if (parts[i]) {
+            text.push(parts[i]);
+        }
+    }
+
+    return text.join(" ").toLowerCase();
+}
+
+// Szűrés és rendezés. Egyszerű for ciklussal.
+function findProducts(type, search, sort, priceLimit) {
+    const list = [];
+
+    for (let i = 0; i < products.length; i++) {
+        const product = products[i];
+
+        if (type && product.type.toLowerCase() !== type) {
+            continue;
+        }
+
+        if (priceLimit > 0 && product.price > priceLimit) {
+            continue;
+        }
+
+        if (search && productText(product).indexOf(search) === -1) {
+            continue;
+        }
+
+        list.push(product);
+    }
+
+    list.sort(function (a, b) {
+        if (sort === "price-asc") {
+            return a.price - b.price;
+        }
+
+        if (sort === "price-desc") {
+            return b.price - a.price;
+        }
+
+        return a.name.localeCompare(b.name);
+    });
+
+    return list;
+}
+
 const server = http.createServer((request, response) => {
-    // Egyszerű CORS-beállítás: a böngésző engedélyezi a szerver válaszait.
-    response.setHeader("Access-Control-Allow-Origin", "*");
-    response.setHeader("Access-Control-Allow-Headers", "Content-Type");
-    response.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
 
     if (request.method === "OPTIONS") {
         response.writeHead(204);
@@ -297,9 +353,16 @@ const server = http.createServer((request, response) => {
 
 
 
-    const staticFile = staticFiles[request.url];
+    // A böngésző a szóközt %20-nak küldi, ezért visszafejtjük az útvonalat.
+    let pathName = request.url.split("?")[0];
 
-    console.log(staticFiles)
+    try {
+        pathName = decodeURIComponent(pathName);
+    } catch (error) {
+        pathName = "";
+    }
+
+    const staticFile = staticFiles[pathName];
 
     if (request.method === "GET" && staticFile) {
         fs.readFile(path.join(__dirname, staticFile.file), (error, content) => {
@@ -356,39 +419,19 @@ const server = http.createServer((request, response) => {
 
     if (request.method === "GET" && url.pathname === "/api/products") {
         const type = (url.searchParams.get("type") || "").trim().toLowerCase();
-        const query = (url.searchParams.get("q") || "").trim().toLowerCase();
+        const search = (url.searchParams.get("q") || "").trim().toLowerCase();
         const sort = url.searchParams.get("sort") || "name";
         const maxPrice = Number(url.searchParams.get("maxPrice"));
-        const priceLimit = Number.isFinite(maxPrice) && maxPrice > 0 ? maxPrice : null;
+        let priceLimit = 0;
 
-        const list = products
-            .filter((product) => !type || product.type.toLowerCase() === type)
-            .filter((product) => priceLimit === null || product.price <= priceLimit)
-            .filter((product) => {
-                if (!query) return true;
+        if (maxPrice > 0) {
+            priceLimit = maxPrice;
+        }
 
-                return [
-                    product.name,
-                    product.type,
-                    product.processor,
-                    product.ram,
-                    product.storage,
-                    product.display,
-                    product.condition
-                ]
-                    .filter(Boolean)
-                    .join(" ")
-                    .toLowerCase()
-                    .includes(query);
-            })
-            .sort((a, b) => {
-                if (sort === "price-asc") return a.price - b.price;
-                if (sort === "price-desc") return b.price - a.price;
-                return a.name.localeCompare(b.name);
-            });
+        const list = findProducts(type, search, sort, priceLimit);
 
         response.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
-        response.end(JSON.stringify(list.map(withImage)));
+        response.end(JSON.stringify(list));
         return;
     }
 
@@ -396,8 +439,17 @@ const server = http.createServer((request, response) => {
 
 
 
-    if (request.method === "GET" && url.pathname === "/") {
-        fs.readFile(path.join(__dirname, "index.html"), (error, content) => {
+    // Oldalak: a böngésző a fájl nevét kéri.
+    const pages = {
+        "/": "index.html",
+        "/index.html": "index.html",
+        "/products.html": "products.html",
+        "/trade-in.html": "trade-in.html",
+        "/contact.html": "contact.html"
+    };
+
+    if (request.method === "GET" && pages[url.pathname]) {
+        fs.readFile(path.join(__dirname, pages[url.pathname]), (error, content) => {
             if (error) {
                 response.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
                 response.end("A felület fájljai most nem érhetők el.");
@@ -411,31 +463,7 @@ const server = http.createServer((request, response) => {
     }
 
 
-    if (request.method === "GET" && (
-        url.pathname === "/" ||
-        url.pathname === "/index.html" ||
-        url.pathname === "/products.html" ||
-        url.pathname === "/trade-in.html" ||
-        url.pathname === "/contact.html"
-    )) {
-        const fileName = url.pathname === "/" ? "index.html" : url.pathname.substring(1);
-
-        fs.readFile(path.join(__dirname, fileName), (error, content) => {
-            if (error) {
-                response.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
-                response.end("A felület fájljai most nem érhetők el.");
-                return;
-            }
-
-            response.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-            response.end(content);
-        });
-        return;
-    }
-
-
-
-    response.writeHead(404, "Content-Type: charset=utf-8");
+    response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
     response.end("Nincs ilyen útvonal.");
 });
 
