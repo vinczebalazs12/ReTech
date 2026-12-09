@@ -31,7 +31,7 @@
 
 ---
 ### Presentation (PowerPoint)
-- [Our Presentation](https://docs.google.com/presentation/d/10ivhuca-kyeM6FJCmLMiz0pair8SPj6yySOwIT8zo1U/edit?usp=sharing)
+- [Our Presentation](https://docs.google.com/presentation/d/1kxQQnQe-WxAYvPRqUaO_fO0MQPE3FiVC/edit?usp=sharing&ouid=115686957458736294179&rtpof=true&sd=true)
 
 ---
 ##### &copy; 2026 ReTech - All rights reserved!
