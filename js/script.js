@@ -1,667 +1,426 @@
 
-(function () {
-    "use strict";
+/* ============================================================
+   1. TERMÉKKÁRTYA
+   Ez a függvény egy termékből HTML-t csinál.
+   Mindenhol ezt használjuk, ahol kártya kell.
+   ============================================================ */
 
-    const SLIDE_DURATION = 6500;
-    const SWIPE_THRESHOLD = 45;
+// Kép helyett ez az ikon látszik, ha egy terméknek nincs képe.
+const laptopIcon =
+    '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="10" rx="1.5"/><path d="M2 18.5h20"/></svg>';
 
-    function pad(value) {
-        return String(value).padStart(2, "0");
+const pcIcon =
+    '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="11" rx="1.5"/><path d="M9 20h6M12 15v5"/></svg>';
+
+// product = a termék adatai, href = a link helye, label = a link szövege
+function productCard(product, href, label) {
+    // 1. A kép. Ha nincs kép, akkor ikon lesz helyette.
+    let pictureBox = "product-card__visual";
+    let picture = "";
+
+    if (product.image === "") {
+        // Nincs kép: a termék típusához illő ikont rajzoljuk.
+        pictureBox = "product-card__visual is-fallback";
+
+        if (product.type === "PC") {
+            picture = '<span class="product-card__icon" aria-hidden="true">' + pcIcon + "</span>";
+        } else {
+            picture = '<span class="product-card__icon" aria-hidden="true">' + laptopIcon + "</span>";
+        }
+    } else {
+        picture =
+            '<img class="product-card__photo" src="' +
+            product.image +
+            '" alt="" width="640" height="400" loading="lazy">';
     }
 
-    function initHeroSlider(root) {
-        const slides = Array.from(root.querySelectorAll("[data-slide]"));
-        if (!slides.length) return;
+    // 2. A specifikációk. Csak azt írjuk ki, ami létezik.
+    let specs = "";
 
-        const track = root.querySelector("[data-track]");
-        const dotsWrap = root.querySelector("[data-dots]");
-        const progressBar = root.querySelector("[data-progress]");
-        const currentLabel = root.querySelector("[data-current]");
-        const totalLabel = root.querySelector("[data-total]");
-        const prevButton = root.querySelector("[data-prev]");
-        const nextButton = root.querySelector("[data-next]");
-        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-
-        const dots = [];
-        let index = 0;
-        let timer = null;
-        let paused = false;
-        let pointerStart = null;
-        let suppressClick = false;
-
-        if (totalLabel) totalLabel.textContent = pad(slides.length);
-
-        slides.forEach(function (slide, i) {
-            slide.setAttribute("aria-label", i + 1 + " / " + slides.length);
-        });
-
-        if (dotsWrap) {
-            slides.forEach(function (_, i) {
-                const dot = document.createElement("button");
-                dot.type = "button";
-                dot.className = "hero-dot";
-                dot.setAttribute("aria-label", "Go to slide " + (i + 1));
-                dot.addEventListener("click", function () {
-                    goTo(i);
-                });
-                dotsWrap.appendChild(dot);
-                dots.push(dot);
-            });
-        }
-
-        function render() {
-            slides.forEach(function (slide, i) {
-                const isActive = i === index;
-                slide.classList.toggle("is-active", isActive);
-                slide.setAttribute("aria-hidden", isActive ? "false" : "true");
-
-                if (isActive) {
-                    slide.removeAttribute("inert");
-                } else {
-                    slide.setAttribute("inert", "");
-                }
-            });
-
-            dots.forEach(function (dot, i) {
-                if (i === index) {
-                    dot.setAttribute("aria-current", "true");
-                } else {
-                    dot.removeAttribute("aria-current");
-                }
-            });
-
-            if (currentLabel) currentLabel.textContent = pad(index + 1);
-        }
-
-        function restartProgress() {
-            if (!progressBar) return;
-            progressBar.style.animation = "none";
-            void progressBar.offsetWidth;
-            progressBar.style.animation = "";
-        }
-
-        function stopTimer() {
-            if (timer !== null) {
-                window.clearTimeout(timer);
-                timer = null;
-            }
-        }
-
-        function canAutoplay() {
-            return slides.length > 1 && !paused && !reducedMotion.matches && !document.hidden;
-        }
-
-        function startTimer() {
-            stopTimer();
-            if (!canAutoplay()) return;
-
-            timer = window.setTimeout(function () {
-                goTo(index + 1);
-            }, SLIDE_DURATION);
-        }
-
-        function goTo(next) {
-            const target = (next + slides.length) % slides.length;
-            if (target === index) return;
-
-            index = target;
-            render();
-            restartProgress();
-            startTimer();
-        }
-
-        function setPaused(value) {
-            paused = value;
-            root.classList.toggle("is-paused", value);
-
-            if (value) {
-                stopTimer();
-            } else {
-                startTimer();
-            }
-        }
-
-        if (prevButton) {
-            prevButton.addEventListener("click", function () {
-                goTo(index - 1);
-            });
-        }
-
-        if (nextButton) {
-            nextButton.addEventListener("click", function () {
-                goTo(index + 1);
-            });
-        }
-
-        root.addEventListener("mouseenter", function () {
-            setPaused(true);
-        });
-
-        root.addEventListener("mouseleave", function () {
-            setPaused(false);
-        });
-
-        root.addEventListener("focusin", function () {
-            setPaused(true);
-        });
-
-        root.addEventListener("focusout", function (event) {
-            if (!root.contains(event.relatedTarget)) setPaused(false);
-        });
-
-        root.addEventListener("keydown", function (event) {
-            if (event.key === "ArrowLeft") {
-                event.preventDefault();
-                goTo(index - 1);
-            } else if (event.key === "ArrowRight") {
-                event.preventDefault();
-                goTo(index + 1);
-            } else if (event.key === "Home") {
-                event.preventDefault();
-                goTo(0);
-            } else if (event.key === "End") {
-                event.preventDefault();
-                goTo(slides.length - 1);
-            }
-        });
-
-        document.addEventListener("visibilitychange", function () {
-            if (document.hidden) {
-                stopTimer();
-                root.classList.add("is-paused");
-            } else {
-                root.classList.toggle("is-paused", paused);
-                if (!paused) startTimer();
-            }
-        });
-
-        if (typeof reducedMotion.addEventListener === "function") {
-            reducedMotion.addEventListener("change", function () {
-                if (reducedMotion.matches) {
-                    stopTimer();
-                } else {
-                    startTimer();
-                }
-            });
-        }
-
-        if (track) {
-            track.addEventListener("pointerdown", function (event) {
-                if (event.pointerType === "mouse" && event.button !== 0) return;
-                pointerStart = { x: event.clientX, y: event.clientY };
-                suppressClick = false;
-            });
-
-            track.addEventListener("pointerup", function (event) {
-                if (!pointerStart) return;
-
-                const dx = event.clientX - pointerStart.x;
-                const dy = event.clientY - pointerStart.y;
-                pointerStart = null;
-
-                if (Math.abs(dx) > SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy) * 1.3) {
-                    suppressClick = true;
-                    goTo(index + (dx < 0 ? 1 : -1));
-                    window.setTimeout(function () {
-                        suppressClick = false;
-                    }, 80);
-                }
-            });
-
-            track.addEventListener("pointercancel", function () {
-                pointerStart = null;
-            });
-
-            track.addEventListener("pointerleave", function () {
-                pointerStart = null;
-            });
-
-            track.addEventListener(
-                "click",
-                function (event) {
-                    if (suppressClick) {
-                        event.preventDefault();
-                        event.stopPropagation();
-                    }
-                },
-                true
-            );
-        }
-
-        render();
-        root.classList.add("is-ready");
-        restartProgress();
-        startTimer();
+    if (product.processor) {
+        specs = specs + "<div><dt>CPU</dt><dd>" + product.processor + "</dd></div>";
     }
 
-    document.querySelectorAll("[data-hero-slider]").forEach(initHeroSlider);
-})();
+    if (product.ram) {
+        specs = specs + "<div><dt>RAM</dt><dd>" + product.ram + "</dd></div>";
+    }
 
-/* ---------- Shared product card ---------- */
-var ReTechCards = (function () {
-    "use strict";
+    if (product.storage) {
+        specs = specs + "<div><dt>Storage</dt><dd>" + product.storage + "</dd></div>";
+    }
 
-    const priceFormatter = new Intl.NumberFormat("en-IE", {
-        style: "currency",
-        currency: "EUR"
+    if (product.display) {
+        specs = specs + "<div><dt>Display</dt><dd>" + product.display + "</dd></div>";
+    }
+
+    // 3. Az ár: euró jel és két tizedesjegy.
+    const price = "€" + product.price.toFixed(2);
+
+    // 4. Az egész kártya egy hosszú szövegként.
+    return (
+        '<article class="product-card" aria-label="' +
+        product.type +
+        ": " +
+        product.name +
+        '">' +
+        '<div class="' +
+        pictureBox +
+        '">' +
+        picture +
+        '<span class="product-card__chip">' +
+        product.type +
+        "</span>" +
+        '<p class="product-card__price">' +
+        price +
+        "</p>" +
+        "</div>" +
+        '<div class="product-card__body">' +
+        '<h3 class="product-card__name">' +
+        product.name +
+        "</h3>" +
+        '<dl class="product-card__specs">' +
+        specs +
+        "</dl>" +
+        '<div class="product-card__foot">' +
+        '<span class="product-card__condition">' +
+        product.condition +
+        "</span>" +
+        '<a class="product-card__link" href="' +
+        href +
+        '">' +
+        label +
+        ' <span aria-hidden="true">→</span></a>' +
+        "</div>" +
+        "</div>" +
+        "</article>"
+    );
+}
+
+/* ============================================================
+   2. FŐOLDALI NAGY SLIDER (a három nagy kép szöveggel)
+   ============================================================ */
+
+const heroSlider = document.querySelector("[data-hero-slider]");
+
+if (heroSlider !== null) {
+    // A slider elemei. Ezeket a HTML-ből keressük ki.
+    const heroSlides = heroSlider.querySelectorAll("[data-slide]");
+    const heroDotsBox = heroSlider.querySelector("[data-dots]");
+    const heroPrev = heroSlider.querySelector("[data-prev]");
+    const heroNext = heroSlider.querySelector("[data-next]");
+    const heroBar = heroSlider.querySelector("[data-progress]");
+
+    // A pöttyök listája. Ide kerülnek a létrehozott gombok.
+    const dotList = [];
+
+    // Ez mondja meg, hányadik slide látszik (0 = az első).
+    let heroIndex = 0;
+
+    // Ez tartja az automatikus léptetés időzítőjét.
+    let heroTimer = null;
+
+    // --- Pöttyök létrehozása (egy pötty minden slide-hoz) ---
+    for (let i = 0; i < heroSlides.length; i++) {
+        const dot = document.createElement("button");
+
+        dot.type = "button";
+        dot.className = "hero-dot";
+        dot.setAttribute("aria-label", "Go to slide " + (i + 1));
+
+        // Ha valaki a pöttyre kattint, arra a slide-ra ugrunk.
+        dot.addEventListener("click", function () {
+            showHeroSlide(i);
+        });
+
+        heroDotsBox.appendChild(dot);
+        dotList.push(dot);
+    }
+
+    // --- Ez a függvény mutatja meg a kért slide-ot ---
+    function showHeroSlide(number) {
+        // Ha a szám túl nagy, kezdjük elölről.
+        if (number > heroSlides.length - 1) {
+            number = 0;
+        }
+
+        // Ha a szám negatív, ugorjunk az utolsóra.
+        if (number < 0) {
+            number = heroSlides.length - 1;
+        }
+
+        heroIndex = number;
+
+        // Minden slide-ról leakasztjuk az "ez látszik" jelet.
+        for (let i = 0; i < heroSlides.length; i++) {
+            heroSlides[i].classList.remove("is-active");
+            heroSlides[i].setAttribute("aria-hidden", "true");
+            heroSlides[i].setAttribute("inert", "");
+            dotList[i].removeAttribute("aria-current");
+        }
+
+        // Az aktív slide felveszi az "ez látszik" jelet.
+        heroSlides[heroIndex].classList.add("is-active");
+        heroSlides[heroIndex].setAttribute("aria-hidden", "false");
+        heroSlides[heroIndex].removeAttribute("inert");
+        dotList[heroIndex].setAttribute("aria-current", "true");
+
+        // Az alsó csík újraindul az elejéről.
+        // A böngésző csak akkor indítja újra a CSS animációt, ha előbb kikapcsoljuk.
+        heroBar.style.animation = "none";
+        heroBar.getBoundingClientRect();
+        heroBar.style.animation = "";
+
+        // Az automatikus léptetés is újraindul.
+        startHeroTimer();
+    }
+
+    // --- Automatikus léptetés: 6,5 másodperc ---
+    function startHeroTimer() {
+        stopHeroTimer();
+
+        heroTimer = window.setTimeout(function () {
+            showHeroSlide(heroIndex + 1);
+        }, 6500);
+    }
+
+    // --- Az időzítő leállítása ---
+    function stopHeroTimer() {
+        window.clearTimeout(heroTimer);
+        heroTimer = null;
+    }
+
+    // --- A két nyíl gomb ---
+    heroPrev.addEventListener("click", function () {
+        showHeroSlide(heroIndex - 1);
     });
 
-    const LAPTOP_ICON =
-        '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" ' +
-        'stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="10" rx="1.5"/>' +
-        '<path d="M2 18.5h20"/></svg>';
-
-    const PC_ICON =
-        '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" ' +
-        'stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="11" rx="1.5"/>' +
-        '<path d="M9 20h6M12 15v5"/></svg>';
-
-    function escapeHtml(value) {
-        return String(value == null ? "" : value).replace(/[&<>"']/g, function (char) {
-            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
-        });
-    }
-
-    function markup(product, link) {
-        const specs = [
-            ["CPU", product.processor],
-            ["RAM", product.ram],
-            ["Storage", product.storage],
-            ["Display", product.display]
-        ].filter(function (row) {
-            return Boolean(row[1]);
-        });
-
-        return (
-            '<article class="product-card" aria-label="' +
-            escapeHtml(product.type + ": " + product.name) +
-            '">' +
-            '<div class="product-card__visual' +
-            (product.image ? "" : " is-fallback") +
-            '">' +
-            (product.image
-                ? '<img class="product-card__photo" src="' +
-                  escapeHtml(product.image) +
-                  '" alt="" width="640" height="400" loading="lazy" decoding="async">'
-                : '<span class="product-card__icon" aria-hidden="true">' +
-                  (product.type === "PC" ? PC_ICON : LAPTOP_ICON) +
-                  "</span>") +
-            '<span class="product-card__chip">' +
-            escapeHtml(product.type) +
-            "</span>" +
-            '<p class="product-card__price">' +
-            escapeHtml(priceFormatter.format(product.price)) +
-            "</p>" +
-            "</div>" +
-            '<div class="product-card__body">' +
-            '<h3 class="product-card__name">' +
-            escapeHtml(product.name) +
-            "</h3>" +
-            '<dl class="product-card__specs">' +
-            specs
-                .map(function (row) {
-                    return (
-                        "<div><dt>" +
-                        escapeHtml(row[0]) +
-                        "</dt><dd>" +
-                        escapeHtml(row[1]) +
-                        "</dd></div>"
-                    );
-                })
-                .join("") +
-            "</dl>" +
-            '<div class="product-card__foot">' +
-            '<span class="product-card__condition">' +
-            escapeHtml(product.condition) +
-            "</span>" +
-            '<a class="product-card__link" href="' +
-            escapeHtml(link.href) +
-            '">' +
-            escapeHtml(link.label) +
-            ' <span aria-hidden="true">→</span></a>' +
-            "</div>" +
-            "</div>" +
-            "</article>"
-        );
-    }
-
-    return { markup: markup };
-})();
-
-/* ---------- Home product slider ---------- */
-(function () {
-    "use strict";
-
-    const root = document.querySelector("[data-product-slider]");
-    if (!root) return;
-
-    const viewport = root.querySelector("[data-ps-viewport]");
-    const track = root.querySelector("[data-ps-track]");
-    const prevButton = root.querySelector("[data-ps-prev]");
-    const nextButton = root.querySelector("[data-ps-next]");
-    const currentLabel = root.querySelector("[data-ps-current]");
-    const totalLabel = root.querySelector("[data-ps-total]");
-    const note = root.querySelector("[data-ps-note]");
-    if (!viewport || !track) return;
-
-    const SHOW_COUNT = 3;
-
-    function pad(value) {
-        return String(value).padStart(2, "0");
-    }
-
-    function pickRandom(list, count) {
-        const pool = list.slice();
-
-        for (let i = pool.length - 1; i > 0; i -= 1) {
-            const j = Math.floor(Math.random() * (i + 1));
-            const swap = pool[i];
-            pool[i] = pool[j];
-            pool[j] = swap;
-        }
-
-        return pool.slice(0, count);
-    }
-
-    function step() {
-        const card = track.firstElementChild;
-        if (!card) return 0;
-        const gap = parseFloat(window.getComputedStyle(track).columnGap) || 0;
-        return card.getBoundingClientRect().width + gap;
-    }
-
-    function maxScroll() {
-        return viewport.scrollWidth - viewport.clientWidth;
-    }
-
-    function update() {
-        const size = step();
-        const total = track.children.length;
-        const index = size ? Math.round(viewport.scrollLeft / size) : 0;
-
-        if (currentLabel) currentLabel.textContent = pad(Math.min(index + 1, Math.max(total, 1)));
-        if (totalLabel) totalLabel.textContent = pad(total);
-        if (prevButton) prevButton.disabled = viewport.scrollLeft <= 2;
-        if (nextButton) nextButton.disabled = viewport.scrollLeft >= maxScroll() - 2;
-    }
-
-    function motionBehavior() {
-        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        return reduce || document.hidden ? "auto" : "smooth";
-    }
-
-    function scrollToIndex(direction) {
-        const size = step();
-        if (!size) return;
-
-        const target = Math.max(0, Math.min(viewport.scrollLeft + size * direction, maxScroll()));
-        viewport.scrollTo({ left: target, behavior: motionBehavior() });
-    }
-
-    if (prevButton) {
-        prevButton.addEventListener("click", function () {
-            scrollToIndex(-1);
-        });
-    }
-
-    if (nextButton) {
-        nextButton.addEventListener("click", function () {
-            scrollToIndex(1);
-        });
-    }
-
-    viewport.addEventListener("scroll", update, { passive: true });
-
-    viewport.addEventListener("keydown", function (event) {
-        if (event.key === "ArrowRight") {
-            event.preventDefault();
-            scrollToIndex(1);
-        } else if (event.key === "ArrowLeft") {
-            event.preventDefault();
-            scrollToIndex(-1);
-        } else if (event.key === "Home") {
-            event.preventDefault();
-            viewport.scrollTo({ left: 0, behavior: motionBehavior() });
-        } else if (event.key === "End") {
-            event.preventDefault();
-            viewport.scrollTo({ left: maxScroll(), behavior: motionBehavior() });
-        }
+    heroNext.addEventListener("click", function () {
+        showHeroSlide(heroIndex + 1);
     });
 
-    window.addEventListener("resize", update);
-    window.addEventListener("load", update);
+    // --- Ha az egér a slider fölött van, álljunk meg ---
+    heroSlider.addEventListener("mouseenter", function () {
+        heroSlider.classList.add("is-paused");
+        stopHeroTimer();
+    });
 
-    fetch("/api/products", { headers: { Accept: "application/json" } })
+    // --- Ha az egér elmegy, induljunk tovább ---
+    heroSlider.addEventListener("mouseleave", function () {
+        heroSlider.classList.remove("is-paused");
+        startHeroTimer();
+    });
+
+    // --- Indulás: bekapcsoljuk a megjelenő animációt, és megmutatjuk az első slide-ot ---
+    heroSlider.classList.add("is-ready");
+    showHeroSlide(0);
+}
+
+/* ============================================================
+   3. FŐOLDALI TERMÉKSOR (három kártya)
+   A szervertől kérjük le a termékeket, és kirajzoljuk őket.
+   ============================================================ */
+
+const productSlider = document.querySelector("[data-product-slider]");
+
+if (productSlider !== null) {
+    const track = productSlider.querySelector("[data-ps-track]");
+    const note = productSlider.querySelector("[data-ps-note]");
+
+    // Kérjük el a termékeket a szervertől.
+    fetch("/api/products")
         .then(function (response) {
-            if (!response.ok) throw new Error("HTTP " + response.status);
             return response.json();
         })
-        .then(function (data) {
-            const all = Array.isArray(data) ? data : (data && data.products) || [];
-            if (!all.length) throw new Error("Empty product list");
+        .then(function (products) {
+            // Véletlen sorrend, hogy mindig más kártyák jöjjenek.
+            products.sort(function () {
+                return Math.random() - 0.5;
+            });
 
-            track.innerHTML = pickRandom(all, SHOW_COUNT)
-                .map(function (product) {
-                    return ReTechCards.markup(product, {
-                        href: "/products.html?type=" + encodeURIComponent(product.type),
-                        label: product.type === "PC" ? "See all PCs" : "See all laptops"
-                    });
-                })
-                .join("");
+            // Csak az első három termék kell.
+            const shown = products.slice(0, 3);
+            let html = "";
 
-            if (note) note.hidden = true;
-            root.classList.add("is-ready");
-            update();
+            for (let i = 0; i < shown.length; i++) {
+                html = html + productCard(shown[i], "/products.html", "See all products");
+            }
+
+            track.innerHTML = html;
+            note.hidden = true;
         })
         .catch(function () {
-            if (note) {
-                note.hidden = false;
-                note.textContent =
-                    "The product list could not be loaded right now. Please try again later, or call us on +36 70 454 6967.";
-            }
+            // Ha a kérés nem sikerült, ezt írjuk ki.
+            note.textContent = "The product list could not be loaded right now.";
         });
-})();
+}
 
-/* ---------- Products page catalog ---------- */
-(function () {
-    "use strict";
+/* ============================================================
+   4. TERMÉKEK OLDAL (szűrés, keresés, rendezés)
+   ============================================================ */
 
-    const root = document.querySelector("[data-product-grid]");
-    if (!root) return;
+const catalog = document.querySelector("[data-product-grid]");
 
-    const grid = root.querySelector("[data-grid]");
-    const countLabel = root.querySelector("[data-count]");
-    const empty = root.querySelector("[data-empty]");
-    const searchInput = root.querySelector("[data-filter-q]");
-    const typeSelect = root.querySelector("[data-filter-type]");
-    const sortSelect = root.querySelector("[data-sort]");
-    const maxInput = root.querySelector("[data-filter-max]");
+if (catalog !== null) {
+    const grid = catalog.querySelector("[data-grid]");
+    const countLabel = catalog.querySelector("[data-count]");
+    const empty = catalog.querySelector("[data-empty]");
+    const searchInput = catalog.querySelector("[data-filter-q]");
+    const typeSelect = catalog.querySelector("[data-filter-type]");
+    const sortSelect = catalog.querySelector("[data-sort]");
+    const maxInput = catalog.querySelector("[data-filter-max]");
 
+    // Ha a linkben van szűrő (pl. products.html?type=PC), beírjuk a mezőkbe.
     const params = new URLSearchParams(window.location.search);
-    const startType = params.get("type");
-    const startSort = params.get("sort");
 
-    if (searchInput) searchInput.value = params.get("q") || "";
-    if (maxInput) maxInput.value = params.get("maxPrice") || "";
-    if (typeSelect && (startType === "Laptop" || startType === "PC")) typeSelect.value = startType;
-    if (sortSelect && (startSort === "price-asc" || startSort === "price-desc")) sortSelect.value = startSort;
-
-    let requestId = 0;
-    let debounceTimer = null;
-    let lastQuery = null;
-
-    function filters() {
-        const search = new URLSearchParams();
-        const type = typeSelect ? typeSelect.value : "all";
-        const query = searchInput ? searchInput.value.trim() : "";
-        const sort = sortSelect ? sortSelect.value : "name";
-        const max = maxInput ? maxInput.value.trim() : "";
-
-        if (type && type !== "all") search.set("type", type);
-        if (query) search.set("q", query);
-        if (max && Number(max) > 0) search.set("maxPrice", max);
-        if (sort && sort !== "name") search.set("sort", sort);
-
-        return search;
+    if (params.get("q")) {
+        searchInput.value = params.get("q");
     }
 
-    function load() {
-        const search = filters();
-        const queryString = search.toString();
-        if (queryString === lastQuery) return;
+    if (params.get("maxPrice")) {
+        maxInput.value = params.get("maxPrice");
+    }
 
-        lastQuery = queryString;
-        const current = (requestId += 1);
+    if (params.get("type") === "PC" || params.get("type") === "Laptop") {
+        typeSelect.value = params.get("type");
+    }
 
+    if (params.get("sort") === "price-asc" || params.get("sort") === "price-desc") {
+        sortSelect.value = params.get("sort");
+    }
+
+    // --- A kérés címe a mezők értékeiből ---
+    function requestUrl() {
+        const query = new URLSearchParams();
+
+        if (typeSelect.value !== "all") {
+            query.set("type", typeSelect.value);
+        }
+
+        if (searchInput.value.trim() !== "") {
+            query.set("q", searchInput.value.trim());
+        }
+
+        if (Number(maxInput.value) > 0) {
+            query.set("maxPrice", maxInput.value);
+        }
+
+        if (sortSelect.value !== "name") {
+            query.set("sort", sortSelect.value);
+        }
+
+        const text = query.toString();
+
+        if (text === "") {
+            return "/api/products";
+        }
+
+        return "/api/products?" + text;
+    }
+
+    // --- Termékek betöltése és kirajzolása ---
+    function loadProducts() {
         grid.setAttribute("aria-busy", "true");
 
-        fetch("/api/products" + (queryString ? "?" + queryString : ""), {
-            headers: { Accept: "application/json" }
-        })
+        fetch(requestUrl())
             .then(function (response) {
-                if (!response.ok) throw new Error("HTTP " + response.status);
                 return response.json();
             })
-            .then(function (data) {
-                if (current !== requestId) return;
+            .then(function (products) {
+                let html = "";
 
-                const list = Array.isArray(data) ? data : (data && data.products) || [];
-
-                grid.innerHTML = list
-                    .map(function (product) {
-                        return ReTechCards.markup(product, {
-                            href: "/contact.html",
-                            label: "Ask about it"
-                        });
-                    })
-                    .join("");
-
-                if (countLabel) {
-                    countLabel.textContent = list.length + (list.length === 1 ? " product" : " products");
+                for (let i = 0; i < products.length; i++) {
+                    html = html + productCard(products[i], "/contact.html", "Ask about it");
                 }
-                if (empty) empty.hidden = list.length > 0;
 
-                window.history.replaceState(
-                    null,
-                    "",
-                    window.location.pathname + (queryString ? "?" + queryString : "")
-                );
+                grid.innerHTML = html;
+                grid.removeAttribute("aria-busy");
+
+                if (products.length === 0) {
+                    countLabel.textContent = "0 products";
+                    empty.hidden = false;
+                } else {
+                    countLabel.textContent = products.length + " products";
+                    empty.hidden = true;
+                }
             })
             .catch(function () {
-                if (current !== requestId) return;
-
-                lastQuery = null;
-                if (countLabel) countLabel.textContent = "";
-                if (empty) {
-                    empty.hidden = false;
-                    empty.textContent = "The product list could not be loaded right now. Please try again later.";
-                }
-            })
-            .finally(function () {
-                if (current === requestId) grid.removeAttribute("aria-busy");
+                // Hiba esetén üzenet a felhasználónak.
+                grid.removeAttribute("aria-busy");
+                countLabel.textContent = "";
+                empty.hidden = false;
+                empty.textContent = "The product list could not be loaded right now.";
             });
     }
 
-    function scheduleLoad(delay) {
-        window.clearTimeout(debounceTimer);
-        debounceTimer = window.setTimeout(load, delay);
+    // --- Gépelés közben várunk 300 ezredmásodpercet, hogy ne legyen túl sok kérés ---
+    let waitTimer = null;
+
+    function loadLater() {
+        window.clearTimeout(waitTimer);
+        waitTimer = window.setTimeout(loadProducts, 300);
     }
 
-    if (typeSelect) typeSelect.addEventListener("change", load);
-    if (sortSelect) sortSelect.addEventListener("change", load);
-    if (searchInput) {
-        searchInput.addEventListener("input", function () {
-            scheduleLoad(250);
-        });
-        searchInput.addEventListener("change", load);
-    }
-    if (maxInput) {
-        maxInput.addEventListener("input", function () {
-            scheduleLoad(350);
-        });
-        maxInput.addEventListener("change", load);
-    }
+    // A mezők figyelése.
+    typeSelect.addEventListener("change", loadProducts);
+    sortSelect.addEventListener("change", loadProducts);
+    searchInput.addEventListener("input", loadLater);
+    maxInput.addEventListener("input", loadLater);
 
-    load();
-})();
+    // Első betöltés.
+    loadProducts();
+}
 
-/* ---------- Home newsletter ---------- */
-(function () {
-    "use strict";
+/* ============================================================
+   5. HÍRLEVÉL ŰRLAP
+   ============================================================ */
 
-    const form = document.querySelector("[data-newsletter]");
-    if (!form) return;
+const newsletter = document.querySelector("[data-newsletter]");
 
-    const input = form.querySelector('input[type="email"]');
-    const button = form.querySelector("button[type=\"submit\"]");
-    const note = document.querySelector("[data-newsletter-note]");
-    const defaultNote = note ? note.textContent : "";
-    const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+if (newsletter !== null) {
+    const emailInput = newsletter.querySelector("input[type='email']");
+    const sendButton = newsletter.querySelector("button[type='submit']");
+    const noteText = document.querySelector("[data-newsletter-note]");
 
-    let busy = false;
-
-    function setNote(message, state) {
-        if (!note) return;
-
-        note.textContent = message;
-        note.classList.toggle("is-success", state === "success");
-        note.classList.toggle("is-error", state === "error");
-    }
-
-    function setInvalid(invalid) {
-        if (invalid) {
-            input.setAttribute("aria-invalid", "true");
-        } else {
-            input.removeAttribute("aria-invalid");
-        }
-    }
-
-    form.addEventListener("submit", function (event) {
+    newsletter.addEventListener("submit", function (event) {
+        // Ne töltődjön újra az oldal.
         event.preventDefault();
-        if (busy || !input) return;
 
-        const email = input.value.trim();
+        const email = emailInput.value.trim();
 
-        if (!EMAIL_PATTERN.test(email)) {
-            setInvalid(true);
-            setNote("Please enter a valid email address.", "error");
-            input.focus();
+        // Egyszerű ellenőrzés: van benne @ és pont?
+        if (email.indexOf("@") === -1 || email.indexOf(".") === -1) {
+            noteText.textContent = "Please enter a valid email address.";
+            noteText.classList.add("is-error");
+            noteText.classList.remove("is-success");
             return;
         }
 
-        setInvalid(false);
-        busy = true;
-        if (button) button.disabled = true;
-        setNote("Subscribing…", "");
+        // Amíg a szerver válaszol, a gomb nem kattintható.
+        sendButton.disabled = true;
+        noteText.textContent = "Subscribing…";
+        noteText.classList.remove("is-error");
+        noteText.classList.remove("is-success");
 
+        // Elküldjük az e-mail címet a szervernek.
         fetch("/api/newsletter", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ email: email })
         })
             .then(function (response) {
-                if (!response.ok) throw new Error("HTTP " + response.status);
                 return response.json();
             })
             .then(function () {
-                form.reset();
-                setNote("Thanks! The next issue lands on Friday.", "success");
+                newsletter.reset();
+                noteText.textContent = "Thanks! The next issue lands on Friday.";
+                noteText.classList.add("is-success");
             })
             .catch(function () {
-                setNote("Something went wrong. Please try again later.", "error");
+                noteText.textContent = "Something went wrong. Please try again later.";
+                noteText.classList.add("is-error");
             })
             .finally(function () {
-                busy = false;
-                if (button) button.disabled = false;
+                sendButton.disabled = false;
             });
     });
-
-    if (input) {
-        input.addEventListener("input", function () {
-            if (input.getAttribute("aria-invalid") === "true") setInvalid(false);
-            if (note && (note.classList.contains("is-error") || note.classList.contains("is-success"))) {
-                setNote(defaultNote, "");
-            }
-        });
-    }
-})();
+}
