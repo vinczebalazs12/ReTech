@@ -30,8 +30,8 @@
  - Visual Studio Code 
 
 ---
-### Presentation
-- [PowerPoint](coming soon.....)
+### Presentation (PowerPoint)
+- [Our Presentation](https://docs.google.com/presentation/d/10ivhuca-kyeM6FJCmLMiz0pair8SPj6yySOwIT8zo1U/edit?usp=sharing)
 
 ---
 ##### &copy; 2026 ReTech - All rights reserved!
