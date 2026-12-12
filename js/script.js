@@ -1,4 +1,3 @@
-
 /* ============================================================
    1. TERMÉKKÁRTYA
    Ez a függvény egy termékből HTML-t csinál.
@@ -91,6 +90,9 @@ function productCard(product, href, label) {
         label +
         ' <span aria-hidden="true">→</span></a>' +
         "</div>" +
+        '<button class="product-card__cart" type="button" data-add-to-cart="' +
+        product.id +
+        '">Add to cart</button>' +
         "</div>" +
         "</article>"
     );
@@ -150,7 +152,7 @@ if (heroSlider !== null) {
 
         heroIndex = number;
 
-        // Minden slide-ról leakasztjuk az "ez látszik" jelet.
+        // Minden slide-ról levesszük a láthatóság jelét.
         for (let i = 0; i < heroSlides.length; i++) {
             heroSlides[i].classList.remove("is-active");
             heroSlides[i].setAttribute("aria-hidden", "true");
@@ -158,14 +160,14 @@ if (heroSlider !== null) {
             dotList[i].removeAttribute("aria-current");
         }
 
-        // Az aktív slide felveszi az "ez látszik" jelet.
+        // A kiválasztott slide láthatóvá válik.
         heroSlides[heroIndex].classList.add("is-active");
         heroSlides[heroIndex].setAttribute("aria-hidden", "false");
         heroSlides[heroIndex].removeAttribute("inert");
         dotList[heroIndex].setAttribute("aria-current", "true");
 
         // Az alsó csík újraindul az elejéről.
-        // A böngésző csak akkor indítja újra a CSS animációt, ha előbb kikapcsoljuk.
+        // Ehhez először kikapcsoljuk, majd újra elindítjuk az animációt.
         heroBar.style.animation = "none";
         heroBar.getBoundingClientRect();
         heroBar.style.animation = "";
@@ -210,7 +212,7 @@ if (heroSlider !== null) {
         startHeroTimer();
     });
 
-    // --- Indulás: bekapcsoljuk a megjelenő animációt, és megmutatjuk az első slide-ot ---
+    // --- Indulás: bekapcsoljuk az animációt, és megmutatjuk az első slide-ot ---
     heroSlider.classList.add("is-ready");
     showHeroSlide(0);
 }
@@ -424,3 +426,241 @@ if (newsletter !== null) {
             });
     });
 }
+
+/* ============================================================
+   6. KOSÁR
+   Ez a rész megnyitja a kosarat, hozzáadja a termékeket,
+   és kezeli a rendelés leadását.
+   ============================================================ */
+
+// Ez a külön rész önállóan lefut, és nem keveredik a többi kóddal.
+(function () {
+    const cartButton = document.querySelector('.navbar [aria-label="Kosár"]');
+
+    if (cartButton === null) return;
+
+    // A kosár felugró ablakának létrehozása.
+    const cartDialog = document.createElement("dialog");
+    cartDialog.className = "cart-modal";
+    cartDialog.innerHTML = `
+        <div class="cart-modal__box">
+            <button class="cart-modal__close" type="button" data-cart-close>&times;</button>
+            <div class="cart-modal__heading">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2.75 3.75h2.1l2.2 10.9a1.7 1.7 0 0 0 1.66 1.35h8.2a1.7 1.7 0 0 0 1.66-1.32l1.4-6.08H5.6" />
+                    <circle cx="9.6" cy="19.6" r="1.15" />
+                    <circle cx="17.4" cy="19.6" r="1.15" />
+                </svg>
+                <h2>Your cart</h2>
+                <p data-cart-heading-total>Your cart total is €0.00</p>
+            </div>
+            <div class="cart-modal__items" data-cart-items></div>
+            <div class="cart-modal__bottom">
+                <strong>Total:</strong>
+                <strong data-cart-total>€0.00</strong>
+            </div>
+            <button class="cart-modal__checkout" type="button" data-cart-checkout>Check out</button>
+            <p class="cart-modal__message" data-cart-message></p>
+        </div>`;
+
+    document.body.appendChild(cartDialog);
+
+    let allProducts = [];
+
+    // Betöltjük a böngészőben elmentett kosarat.
+    function getCart() {
+        try {
+            // A mentett kosarat visszaalakítjuk szövegből JavaScript-adattá.
+            const cart = JSON.parse(localStorage.getItem("retechCart"));
+            return Array.isArray(cart) ? cart : [];
+        } catch (error) {
+            return [];
+        }
+    }
+
+    // Elmentjük a kosarat, hogy a többi oldalon is megmaradjon.
+    function saveCart(cart) {
+        // Elmentjük a kosár tartalmát a böngészőbe.
+        localStorage.setItem("retechCart", JSON.stringify(cart));
+        updateCartCount(cart);
+    }
+
+    function updateCartCount(cart) {
+        let count = 0;
+
+        for (let i = 0; i < cart.length; i++) {
+            count += Number(cart[i].quantity || 0);
+        }
+
+        cartButton.setAttribute("aria-label", count > 0 ? "Kosár (" + count + ")" : "Kosár");
+    }
+
+    // Megjelenítjük a termékeket a kosárban.
+    function renderCart() {
+        const cart = getCart();
+        const itemsBox = cartDialog.querySelector("[data-cart-items]");
+        const totalBox = cartDialog.querySelector("[data-cart-total]");
+        const headingTotal = cartDialog.querySelector("[data-cart-heading-total]");
+        const message = cartDialog.querySelector("[data-cart-message]");
+
+        let html = "";
+        let total = 0;
+
+        // Végigmegyünk a kosár termékein, és kiszámoljuk az árukat.
+        for (let i = 0; i < cart.length; i++) {
+            const product = allProducts.find(function (item) {
+                return item.id === Number(cart[i].id);
+            });
+
+            if (!product) continue;
+
+            const quantity = Math.max(1, Math.min(10, Number(cart[i].quantity) || 1));
+            const itemTotal = product.price * quantity;
+            total += itemTotal;
+
+            let options = "";
+
+            for (let number = 1; number <= 10; number++) {
+                options += `<option value="${number}" ${number === quantity ? "selected" : ""}>${number}</option>`;
+            }
+
+            html += `
+                <article class="cart-item">
+                    <img class="cart-item__image" src="${product.image}" alt="">
+                    <div class="cart-item__details">
+                        <h3>${product.name} - ${product.type}</h3>
+                        ${product.processor ? `<p>CPU: ${product.processor}</p>` : ""}
+                        ${product.ram ? `<p>Ram: ${product.ram}</p>` : ""}
+                        ${product.storage ? `<p>Storage: ${product.storage}</p>` : ""}
+                    </div>
+                    <div class="cart-item__actions">
+                        <select data-cart-quantity="${product.id}" aria-label="Quantity">
+                            ${options}
+                        </select>
+                        <strong>€${itemTotal.toFixed(2)}</strong>
+                        <button class="cart-item__remove" type="button" data-cart-remove="${product.id}">Remove</button>
+                    </div>
+                </article>`;
+        }
+
+        if (html === "") {
+            html = '<p class="cart-modal__empty">Your cart is empty.</p>';
+        }
+
+        const price = "€" + total.toFixed(2);
+
+        itemsBox.innerHTML = html;
+        totalBox.textContent = price;
+        headingTotal.textContent = "Your cart total is " + price;
+        message.textContent = "";
+    }
+
+    // Betöltjük az összes terméket a szervertől.
+    // A then() rész csak akkor fut le, amikor megérkeztek az adatok.
+    const productsRequest = fetch("/api/products")
+        .then(function (response) {
+            return response.json();
+        })
+        .then(function (products) {
+            allProducts = products;
+            renderCart();
+            return products;
+        })
+        .catch(function () {
+            allProducts = [];
+            return [];
+        });
+
+    cartButton.addEventListener("click", function () {
+        renderCart();
+        cartDialog.showModal();
+    });
+
+    cartDialog.querySelector("[data-cart-close]").addEventListener("click", function () {
+        cartDialog.close();
+    });
+
+    // A kosár kivüli részére kattintva bezáródik a felugró ablak.
+    cartDialog.addEventListener("click", function (event) {
+        if (event.target === cartDialog) cartDialog.close();
+    });
+
+    // Figyeljük a kattintásokat, hogy hozzá tudjuk adni vagy törölni a termékeket.
+    // A closest() megkeresi, melyik gombra kattintottunk.
+    document.addEventListener("click", function (event) {
+        const addButton = event.target.closest("[data-add-to-cart]");
+
+        if (addButton) {
+            const productId = Number(addButton.getAttribute("data-add-to-cart"));
+
+            productsRequest.then(function (products) {
+                const product = products.find(function (item) {
+                    return item.id === productId;
+                });
+
+                if (!product) return;
+
+                const cart = getCart();
+                const existing = cart.find(function (item) {
+                    return Number(item.id) === productId;
+                });
+
+                if (existing) {
+                    existing.quantity = Math.min(10, Number(existing.quantity) + 1);
+                } else {
+                    cart.push({ id: productId, quantity: 1 });
+                }
+
+                saveCart(cart);
+                addButton.textContent = "Added to cart";
+                renderCart();
+            });
+
+            return;
+        }
+
+        const removeButton = event.target.closest("[data-cart-remove]");
+
+        if (removeButton) {
+            const productId = Number(removeButton.getAttribute("data-cart-remove"));
+            saveCart(getCart().filter(function (item) {
+                return Number(item.id) !== productId;
+            }));
+            renderCart();
+        }
+    });
+
+    // A legördülő listában módosíthatjuk a darabszámot.
+    cartDialog.addEventListener("change", function (event) {
+        const select = event.target.closest("[data-cart-quantity]");
+        if (!select) return;
+
+        const productId = Number(select.getAttribute("data-cart-quantity"));
+        const cart = getCart();
+
+        for (let i = 0; i < cart.length; i++) {
+            if (Number(cart[i].id) === productId) {
+                cart[i].quantity = Number(select.value);
+            }
+        }
+
+        saveCart(cart);
+        renderCart();
+    });
+
+    // Próba rendelés: kiürítjük a kosarat, és visszajelzést adunk.
+    cartDialog.querySelector("[data-cart-checkout]").addEventListener("click", function () {
+        const message = cartDialog.querySelector("[data-cart-message]");
+
+        if (getCart().length === 0) {
+            message.textContent = "Your cart is empty.";
+            return;
+        }
+
+        saveCart([]);
+        renderCart();
+        message.textContent = "Thank you! Your order has been placed.";
+    });
+
+    updateCartCount(getCart());
+})();
