@@ -223,7 +223,6 @@ const products = [
         "image": "/assets/img/products/HP ProBook 450 G8.jpg"
     },
     {
-
         "id": 20,
         "type": "Laptop",
         "name": "Lenovo LOQ 15AHP10 (2025)",
@@ -235,9 +234,7 @@ const products = [
         "price": 799.00,
         "image": "/assets/img/products/lenovo_loq_15ahp10.png"
     }
-]
-
-
+];
 
 // A termék minden szövege egy stringben. Ebben keresünk.
 function productText(product) {
@@ -250,6 +247,7 @@ function productText(product) {
         product.display,
         product.condition
     ];
+
     const text = [];
 
     for (let i = 0; i < parts.length; i++) {
@@ -306,6 +304,8 @@ const server = http.createServer((request, response) => {
         return;
     }
 
+    const url = new URL(request.url, "http://localhost:8080");
+    const pathname = decodeURIComponent(url.pathname);
 
     const staticFiles = {
         "/style.css": { file: "css/style.css", contentType: "text/css; charset=utf-8" },
@@ -319,9 +319,8 @@ const server = http.createServer((request, response) => {
         "/assets/img/logo_withoutbg.png": { file: "/assets/img/logo_withoutbg.png", contentType: "image/png" },
         "/assets/img/contact_bg.jpg": { file: "/assets/img/contact_bg.jpg", contentType: "image/png" },
 
-
+        
         // Eszközök
-
         "/assets/img/products/Apple Mac Mini M1 (2020).jfif": { file: "/assets/img/products/Apple Mac Mini M1 (2020).jfif", contentType: "image/png" },
         "/assets/img/products/Apple MacBook Air M1 (2020).jpg": { file: "/assets/img/products/Apple MacBook Air M1 (2020).jpg", contentType: "image/png" },
         "/assets/img/products/Apple MacBook Pro 14 (2021).jpg": { file: "/assets/img/products/Apple MacBook Pro 14 (2021).jpg", contentType: "image/png" },
@@ -341,12 +340,10 @@ const server = http.createServer((request, response) => {
         "/assets/img/products/Lenovo ThinkPad T14 Gen 2.jpg": { file: "/assets/img/products/Lenovo ThinkPad T14 Gen 2.jpg", contentType: "image/png" },
         "/assets/img/products/Lenovo ThinkPad X1 Carbon Gen 8.jpg": { file: "/assets/img/products/Lenovo ThinkPad X1 Carbon Gen 8.jpg", contentType: "image/png" },
         "/assets/img/products/lenovo_loq_15ahp10.png": { file: "/assets/img/products/lenovo_loq_15ahp10.png", contentType: "image/png" },
-        "/assets/img/products/lenovothinkpadt480.jfif": { file: "/assets/img/products/lenovothinkpadt480.jfif", contentType: "image/png" },
-        
-        
-
+        "/assets/img/products/lenovothinkpadt480.jfif": { file: "/assets/img/products/lenovothinkpadt480.jfif", contentType: "image/png" }
     };
 
+    const staticFile = staticFiles[pathname];
 
     if (request.method === "GET" && staticFile) {
         fs.readFile(path.join(__dirname, staticFile.file), (error, content) => {
@@ -361,11 +358,6 @@ const server = http.createServer((request, response) => {
         });
         return;
     }
-
-
-    const url = new URL(request.url, "http://localhost:8080");
-
-   
 
     if (request.method === "GET" && url.pathname === "/api/products") {
         const type = (url.searchParams.get("type") || "").trim().toLowerCase();
@@ -384,8 +376,6 @@ const server = http.createServer((request, response) => {
         response.end(JSON.stringify(list));
         return;
     }
-
-
 
 
 
