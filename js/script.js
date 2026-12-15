@@ -403,27 +403,7 @@ if (newsletter !== null) {
         noteText.classList.remove("is-error");
         noteText.classList.remove("is-success");
 
-        // Elküldjük az e-mail címet a szervernek.
-        fetch("/api/newsletter", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email: email })
-        })
-            .then(function (response) {
-                return response.json();
-            })
-            .then(function () {
-                newsletter.reset();
-                noteText.textContent = "Thanks! The next issue lands on Friday.";
-                noteText.classList.add("is-success");
-            })
-            .catch(function () {
-                noteText.textContent = "Something went wrong. Please try again later.";
-                noteText.classList.add("is-error");
-            })
-            .finally(function () {
-                sendButton.disabled = false;
-            });
+      
     });
 }
 
