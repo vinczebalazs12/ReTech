@@ -239,9 +239,6 @@ const products = [
 
 
 
-// Hírlevél feliratkozók e-mail címei.
-const subscribers = [];
-
 // A termék minden szövege egy stringben. Ebben keresünk.
 function productText(product) {
     const parts = [
@@ -351,19 +348,6 @@ const server = http.createServer((request, response) => {
     };
 
 
-
-
-    // A böngésző a szóközt %20-nak küldi, ezért visszafejtjük az útvonalat.
-    let pathName = request.url.split("?")[0];
-
-    try {
-        pathName = decodeURIComponent(pathName);
-    } catch (error) {
-        pathName = "";
-    }
-
-    const staticFile = staticFiles[pathName];
-
     if (request.method === "GET" && staticFile) {
         fs.readFile(path.join(__dirname, staticFile.file), (error, content) => {
             if (error) {
@@ -381,41 +365,7 @@ const server = http.createServer((request, response) => {
 
     const url = new URL(request.url, "http://localhost:8080");
 
-    if (request.method === "POST" && url.pathname === "/api/newsletter") {
-        let body = "";
-
-        request.on("data", (chunk) => {
-            body += chunk;
-            if (body.length > 10000) request.destroy();
-        });
-
-        request.on("end", () => {
-            let email = "";
-
-            try {
-                email = String(JSON.parse(body).email || "").trim();
-            } catch (error) {
-                email = "";
-            }
-
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-                response.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
-                response.end(JSON.stringify({ ok: false, error: "invalid_email" }));
-                return;
-            }
-
-            if (!subscribers.includes(email.toLowerCase())) {
-                subscribers.push(email.toLowerCase());
-            }
-
-            console.log("Newsletter signups:", subscribers.length);
-
-            response.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
-            response.end(JSON.stringify({ ok: true }));
-        });
-
-        return;
-    }
+   
 
     if (request.method === "GET" && url.pathname === "/api/products") {
         const type = (url.searchParams.get("type") || "").trim().toLowerCase();
